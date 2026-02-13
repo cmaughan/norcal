@@ -1,0 +1,90 @@
+---
+title: "Radio"
+format:
+  html:
+    toc: false
+    code-fold: true
+  pdf:
+    toc: false
+    title-block-style: plain
+    code-fold: true
+    documentclass: article
+    include-in-header:
+      text: |
+        \usepackage{circuitikz}
+        \usepackage{titling}
+
+format-links:
+  - format: pdf
+    text: "PDF"
+    icon: file-pdf
+execute:
+  freeze: auto
+  warning: false
+  message: false
+---
+
+```{=latex}
+\begin{figure}[h]
+\centering
+
+\begin{circuitikz}
+\draw
+  (0,0) to[V=$V_0$] (0,2)
+        to[R=$R_s$] (0,4) coordinate(A)
+  (A) -- (2,4) coordinate(B)
+        to[R=$R_L$] (2,0) coordinate(C)
+  (C) -- (0,0);
+
+% connection dots
+\fill (B) circle (2pt);
+\fill (C) circle (2pt);
+
+\node[right] at (B) {$+$};
+\node[right] at (C) {$-$};
+
+\end{circuitikz}
+
+\caption{Feeding a load}
+\end{figure}
+```
+
+$$
+P_L = \frac{V_0^2\,R_L}{(R_s + R_L)^2}
+$$
+
+```{python}
+#| echo: false
+#| format: pdf
+#| cache: true
+#| fig-path: figs/
+import math
+from dataclasses import dataclass
+from typing import Iterable, List, Tuple
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Constants
+V0 = 1.0   # constant voltage
+Rs = 1.0   # source resistance
+
+# Load resistance range
+RL = np.linspace(0.001, 2.0, 500)   # avoid zero to prevent divide-by-zero
+
+# Power in load
+PL = (V0**2 * RL) / (Rs + RL)**2
+
+# Plot
+plt.figure()
+plt.plot(RL, PL)
+plt.axvline(Rs, linestyle='--', label="R_L = R_s (max power)")
+plt.xlabel("Load Resistance R_L")
+plt.ylabel("Power in Load P_L")
+plt.title("Maximum Power Transfer Curve")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+```
+
